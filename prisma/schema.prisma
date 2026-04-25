@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -29,4 +29,22 @@ model TrendingTopic {
   count     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  eventType   String   // article_view, article_click, search, scroll, interaction
+  articleId   String?
+  searchQuery String?
+  category    String?
+  url         String?
+  userAgent   String?
+  referrer    String?
+  ipAddress   String?
+  metadata    String?  // JSON string for additional data
+  createdAt   DateTime @default(now())
+
+  @@index([eventType])
+  @@index([articleId])
+  @@index([createdAt])
 }

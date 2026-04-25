@@ -2,6 +2,7 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
+import { useAnalytics } from '@/hooks/use-analytics';
 import type { NewsArticle } from './types';
 import { categoryColors, categoryLabels } from './types';
 
@@ -10,8 +11,26 @@ interface ArticleCardProps {
 }
 
 export function ArticleCard({ article }: ArticleCardProps) {
+  const { trackEvent } = useAnalytics();
+
+  const handleArticleClick = () => {
+    trackEvent({
+      eventType: 'article_click',
+      articleId: article.id,
+      category: article.category,
+      metadata: {
+        title: article.title,
+        source: article.sourceName,
+      },
+    });
+  };
+
   return (
-    <a href={article.sourceUrl} className="block group">
+    <a
+      href={article.sourceUrl}
+      className="block group"
+      onClick={handleArticleClick}
+    >
       <Card className="overflow-hidden py-0 gap-0 transition-shadow duration-300 group-hover:shadow-lg border-gray-200">
         {/* Image */}
         <div className="aspect-video overflow-hidden relative">

@@ -7,10 +7,12 @@ import { NewsGrid } from '@/components/news/NewsGrid';
 import { Sidebar } from '@/components/news/Sidebar';
 import { Footer } from '@/components/news/Footer';
 import { SearchOverlay } from '@/components/news/SearchOverlay';
+import { AnalyticsTracker } from '@/components/AnalyticsTracker';
 
 export default function Home() {
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
+      <AnalyticsTracker />
       <Header />
       <BreakingTicker />
       <main className="flex-1">

@@ -7,11 +7,13 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { useNewsStore } from '@/lib/news-store';
+import { useAnalytics } from '@/hooks/use-analytics';
 import { categoryColors, categoryLabels } from './types';
 import type { NewsArticle } from './types';
 
 export function SearchOverlay() {
   const { isSearchOpen, setSearchOpen, searchQuery, setSearchQuery } = useNewsStore();
+  const { trackEvent } = useAnalytics();
   const [results, setResults] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -30,6 +32,15 @@ export function SearchOverlay() {
         if (res.ok) {
           const data = await res.json();
           setResults(Array.isArray(data.articles) ? data.articles : []);
+
+          // Track search query
+          trackEvent({
+            eventType: 'search',
+            searchQuery: searchQuery,
+            metadata: {
+              resultsCount: Array.isArray(data.articles) ? data.articles.length : 0,
+            },
+          });
         }
       } catch {
         setResults([]);
@@ -39,7 +50,7 @@ export function SearchOverlay() {
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [searchQuery, isSearchOpen]);
+  }, [searchQuery, isSearchOpen, trackEvent]);
 
   if (!isSearchOpen) return null;
 
@@ -111,6 +122,19 @@ export function SearchOverlay() {
                 key={index}
                 href={article.sourceUrl}
                 className="flex gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors group"
+                onClick={() => {
+                  trackEvent({
+                    eventType: 'article_click',
+                    articleId: article.id,
+                    category: article.category,
+                    searchQuery: searchQuery,
+                    metadata: {
+                      title: article.title,
+                      source: article.sourceName,
+                      fromSearch: true,
+                    },
+                  });
+                }}
               >
                 <div className="w-28 h-20 flex-shrink-0 overflow-hidden rounded-md bg-gray-100">
                   <img
